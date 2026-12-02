@@ -1,12 +1,30 @@
 #!/usr/bin/env ruby
+
 require 'awesome_print'
+require 'date'
 
-raise "USAGE: #{File.basename $0} [HOURS...]" if ARGV.empty?
-hours = ARGV.map(&:to_f).sum
+abort "USAGE: #{File.basename $0} [HOURS...]" if ARGV.empty?
+H = ARGV.map(&:to_f).sum
 
-req = {
+rawr = {
   :o => 0.85,
   :r => 0.15,
 }
 
-ap req.map{ |k,v| [k, hours*v] }.to_h, color: {float: :red }
+woof = rawr.map do |k,v|
+  h = H * v
+  [ k, "#{h} => #{h.round 1}" ]
+end.to_h
+
+def purr(date)
+  if date.day <= 15
+    Date.new(date.year, date.month, 1)..Date.new(date.year, date.month, 15)
+  else
+    Date.new(date.year, date.month, 16)..Date.new(date.year, date.month, -1)
+  end
+end
+
+howl = purr(Date.today).count{ |day| !day.saturday? && !day.sunday? } * 8
+
+ap "rawr => #{howl}", color: {string: :green}
+ap woof, color: {string: :purple}

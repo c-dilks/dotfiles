@@ -4,27 +4,49 @@ require 'awesome_print'
 require 'date'
 
 abort "USAGE: #{File.basename $0} [HOURS...]" if ARGV.empty?
-H = ARGV.map(&:to_f).sum
+HOURS = ARGV.map(&:to_f).sum
 
-rawr = {
+###################################################################################
+
+PROJECTS = {
   :o => 0.85,
   :r => 0.15,
 }
 
-woof = rawr.map do |k,v|
-  h = H * v
-  [ k, "#{h} => #{h.round 1}" ]
-end.to_h
+PERIODS = [
+  [1, 15],
+  [16, -1],
+]
 
-def purr(date)
-  if date.day <= 15
-    Date.new(date.year, date.month, 1)..Date.new(date.year, date.month, 15)
-  else
-    Date.new(date.year, date.month, 16)..Date.new(date.year, date.month, -1)
-  end
+###################################################################################
+
+NOW = Date.today
+
+PERIOD = PERIODS.find do |p|
+  NOW.day >= p[0] && (p[1]>0 ? NOW.day <= p[1] : true)
+end
+raise "unknown period" if PERIOD.nil?
+
+###################################################################################
+
+def period_hours(first, last)
+  (Date.new(NOW.year, NOW.month, first)..Date.new(NOW.year, NOW.month, last))
+    .count{ |day| !day.saturday? && !day.sunday? } * 8
 end
 
-howl = purr(Date.today).count{ |day| !day.saturday? && !day.sunday? } * 8
+def proj_hours(hours)
+  PROJECTS.map do |k,v|
+    h = HOURS * v
+    [ k, "#{h} => #{h.round 1}" ]
+  end.to_h
+end
 
-ap "rawr => #{howl}", color: {string: :green}
-ap woof, color: {string: :purple}
+###################################################################################
+
+result = {
+  :howl => period_hours(*PERIOD),
+  :rawr => period_hours(PERIOD[0], NOW.day),
+  :awoo => proj_hours(HOURS),
+}
+
+ap result, color: {integer: :cyan, string: :green}

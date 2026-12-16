@@ -7,7 +7,7 @@ function arf --description 'run apptianer image'
 
     # see `qq` switch statement to understand what these cases are
     case 'b*'
-      set cmd x/run dev -- fish
+      set cmd ~/j/bihadro/x/run dev -- fish
     case 'cai*'
       return 0
     case 'cal*'

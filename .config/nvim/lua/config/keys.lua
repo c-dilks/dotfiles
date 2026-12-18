@@ -92,3 +92,17 @@ vim.keymap.set({'n', 'v'}, [[<F12>]], [[<Cmd>syntax sync fromstart<CR>]])
 
 -- yank to system clipboard upon mouse selection
 vim.keymap.set('v', [[<LeftRelease>]], [["*ygv]])
+
+-- rebind multicursor bindings, to avoid conflicts with other bindings
+--[[
+  I map <C-l> above for window switching, but multicursor uses it for clearing cursors; I prefer to use <C-q> for clearing.
+  To figure out the multicursor command:
+  1. run `nvim --clean` so my <C-l> is not re-bound
+  2. run `:verbose nmap <C-l>` to figure out the multicursor binding
+  3. put the binding command here
+]]
+vim.keymap.set(
+  'n', '<C-q>',
+  '<Cmd>nohlsearch|diffupdate|call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)|normal! <C-L><CR>',
+  { desc = 'Clear multicursors and redraw' }
+)
